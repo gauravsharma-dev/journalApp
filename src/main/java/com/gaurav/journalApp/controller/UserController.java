@@ -1,9 +1,9 @@
 package com.gaurav.journalApp.controller;
 
-import com.gaurav.journalApp.entity.JournalEntry;
 import com.gaurav.journalApp.entity.User;
 import com.gaurav.journalApp.service.UserService;
-import org.bson.types.ObjectId;
+import com.gaurav.journalApp.service.WeatherService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,7 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
+
 
 @RestController
 @RequestMapping("/user")
@@ -20,6 +20,9 @@ public class UserController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    WeatherService weatherService;
 
     @GetMapping
     public List<User> getAllUsers(){
@@ -49,6 +52,13 @@ public class UserController {
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
+    @GetMapping("/greeting")
+    public ResponseEntity<?> greeting(){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+
+        return new ResponseEntity<>("Hi, "+username+". Weather feels like "+weatherService.getWeather("Pune").getCurrent().getFeelslike(), HttpStatus.OK);
+    }
 
 }
 
